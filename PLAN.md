@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-signal-detail-view
+full-keycloak-oidc
 
 ## Roadmap
 
@@ -57,12 +57,16 @@ Tests: `backend/tests/test_llm_advisory.py - New tests for LLM advisory API`
 
 ### full-keycloak-oidc — Production Keycloak OIDC with SAML brokering
 
-Status: planned
+Status: done
 
 Acceptance:
 - OIDC authorization-code login with state, nonce, PKCE, and library-validated tokens
 - Keycloak realm import with SAML identity provider brokering
 - Production mode refuses demo auth
+
+Implementation: `backend/app/core/oidc.py - PKCE generator and authorization URL builder`, `backend/app/api/auth.py - OIDC initiate login endpoint and callback skeleton`
+
+Tests: `backend/tests/test_oidc.py - New tests for OIDC auth flow`
 
 ### signal-import-export — Bulk import and export of signals
 

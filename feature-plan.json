@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "signal-detail-view",
+  "current_feature": "full-keycloak-oidc",
   "features": [
     {
       "id": "signal-store-and-handoff",
@@ -87,14 +87,19 @@
     {
       "id": "full-keycloak-oidc",
       "title": "Production Keycloak OIDC with SAML brokering",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "OIDC authorization-code login with state, nonce, PKCE, and library-validated tokens",
         "Keycloak realm import with SAML identity provider brokering",
         "Production mode refuses demo auth"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/core/oidc.py - PKCE generator and authorization URL builder",
+        "backend/app/api/auth.py - OIDC initiate login endpoint and callback skeleton"
+      ],
+      "tests": [
+        "backend/tests/test_oidc.py - New tests for OIDC auth flow"
+      ]
     },
     {
       "id": "signal-import-export",

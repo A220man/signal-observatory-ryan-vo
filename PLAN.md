@@ -70,9 +70,11 @@ Tests: `backend/tests/test_oidc.py - New tests for OIDC auth flow`
 
 ### signal-import-export — Bulk import and export of signals
 
-Status: planned
+Status: in_progress
 
 Acceptance:
+- Import signals from JSON with validation
+- Export filtered signal sets as JSON
 - Import signals from JSON with validation
 - Export filtered signal sets as JSON
 

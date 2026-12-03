@@ -10,6 +10,7 @@ from app.core.auth import require_role, UserContext
 from app.core.database import get_session
 from app.models.schemas import (
     SignalCreate,
+    SignalImport,
     SignalPage,
     SignalRead,
     SignalUpdate,
@@ -19,6 +20,7 @@ from app.services.signal_service import (
     create_signal as svc_create,
     delete_signal as svc_delete,
     get_signal as svc_get,
+    import_signals as svc_import,
     list_signals as svc_list,
     update_signal as svc_update,
 )
@@ -114,3 +116,23 @@ async def delete_signal_endpoint(
     if not deleted:
         raise HTTPException(status_code=404, detail="Signal not found")
     return {"status": "deleted"}
+
+
+@router.post(
+    "/import",
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(OperatorDep)],
+)
+async def import_signals_endpoint(
+    import_data: list[dict],
+    db: AsyncSession = Depends(get_session),
+    user: UserContext = Depends(OperatorDep),
+) -> dict:
+    """Import signals from JSON with validation (operator+ required).
+    
+    Accepts a list of signal objects conforming to SignalCreate schema.
+    Returns import statistics including imported and skipped counts.
+    """
+    imported, skipped = await svc_import(db, import_data, actor=user.sub)
+    return {"imported": imported, "skipped": skipped}

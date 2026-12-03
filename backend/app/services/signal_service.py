@@ -289,3 +289,26 @@ async def _fetch_signals_for_handoff(
     result = await db.execute(stmt, params)
     rows = result.fetchall()
     return [_row_to_read(row) for row in rows]
+async def import_signals(
+    db: AsyncSession,
+    signals_data: list[dict],
+    actor: str = "system",
+) -> tuple[int, int]:
+    """Bulk import signals from JSON data with validation.
+    
+    Returns (imported_count, skipped_count) where skipped_count signals
+    were skipped due to validation failures.
+    """
+    imported = 0
+    skipped = 0
+    
+    for data in signals_data:
+        try:
+            # Validate using SignalCreate schema
+            signal_create = SignalCreate(**data)
+            await create_signal(db, signal_create, actor=actor)
+            imported += 1
+        except Exception:
+            skipped += 1
+    
+    return imported, skipped

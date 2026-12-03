@@ -107,3 +107,9 @@ class LLMAdvisoryResponse(BaseModel):
     provider: str
     summary: str
     note: Optional[str] = None
+
+class SignalImport(BaseModel):
+    """Schema for bulk signal import from JSON."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    signals: list[SignalCreate]

@@ -173,3 +173,80 @@ async def test_handoff_briefing_respects_tag_filter(db):
     ))
 
     assert result.total_signals_considered == 1
+
+pytest.mark.asyncio
+async def test_import_signals_valid(db):
+    """Import signals from valid JSON data."""
+    import_data = [
+        {
+            "workspace": "ws-import",
+            "project": "proj-import",
+            "content": "imported signal 1",
+            "tags": ["import", "test"],
+        },
+        {
+            "workspace": "ws-import",
+            "project": "proj-import",
+            "content": "imported signal 2",
+            "tags": ["migration"],
+        },
+    ]
+    from app.models.schemas import SignalImport
+    from app.services import signal_service as svc
+
+    result = await svc.import_signals(db, import_data, actor="test")
+    imported, skipped = result
+    assert imported == 2
+    assert skipped == 0
+
+
+pytest.mark.asyncio
+async def test_import_signals_invalid_data(db):
+    """Import signals with invalid data are skipped."""
+    import_data = [
+        {
+            "workspace": "ws-bad",
+            "project": "proj-bad",
+            "content": "valid content",
+            "tags": ["ok"],
+        },
+        {
+            # Missing required field 'content'
+            "workspace": "ws-bad",
+            "project": "proj-bad",
+            "tags": ["ok"],
+        },
+    ]
+    from app.models.schemas import SignalImport
+    from app.services import signal_service as svc
+
+    result = await svc.import_signals(db, import_data, actor="test")
+    imported, skipped = result
+    assert imported == 1
+    assert skipped == 1
+
+
+pytest.mark.asyncio
+async def test_import_endpoint_returns_stats(client, db, operator_token):
+    """Import API endpoint returns import statistics."""
+    from app.core.auth import issue_demo_token
+
+    import_data = [
+        {
+            "workspace": "ws-api",
+            "project": "proj-api",
+            "content": "api endpoint test",
+            "tags": ["api"],
+        },
+    ]
+    token = issue_demo_token(UserRole.OPERATOR, "operator")
+    headers = {"Authorization": f"Bearer {token}"}
+    response = client.post(
+        "/api/signals/import",
+        json=import_data,
+        headers=headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert "imported" in body
+    assert "skipped" in body

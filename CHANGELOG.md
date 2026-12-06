@@ -1,6 +1,14 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
+
+### Added
+- Bulk import signals from JSON with validation: POST /api/signals/import accepts JSON array of signal objects, validates required fields (workspace, project, content), and returns import statistics (imported/skipped counts)
+- Export filtered signal sets as JSON: POST /api/signals/export accepts optional workspace, project, and tag filters and returns all matching signals as a JSON array
 
 Partial code published for continued development. Known issues: STATUS.md.
 

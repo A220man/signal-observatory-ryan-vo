@@ -312,3 +312,38 @@ async def import_signals(
             skipped += 1
     
     return imported, skipped
+
+
+async def export_signals(
+    db: AsyncSession,
+    workspace: Optional[str] = None,
+    project: Optional[str] = None,
+    tags: Optional[list[str]] = None,
+) -> SignalExport:
+    """Export signals as JSON with optional filtering.
+
+    Returns a SignalExport containing all signals matching the filter criteria.
+    Signals are ordered by created_at descending.
+    """
+    from app.models.schemas import SignalRead
+
+    where, params = _build_filter_clause(workspace, project)
+
+    # Additional tag filtering if specified
+    if tags:
+        tag_conditions = []
+        for tag in tags:
+            tag_conditions.append(f"LOWER(tags) LIKE LOWER(:tag_{tag})")
+            params[f"tag_{tag}"] = f"%{tag}%"
+        if tag_conditions:
+            where += " AND " + " AND ".join(tag_conditions)
+
+    stmt = text(
+        f"SELECT {SELECT_COLS} FROM signals {where} ORDER BY created_at DESC"
+    )
+    result = await db.execute(stmt, params)
+    rows = result.fetchall()
+
+    signals = [_row_to_read(row) for row in rows]
+
+    return SignalExport(signals=signals)

@@ -10,6 +10,7 @@ from app.core.auth import require_role, UserContext
 from app.core.database import get_session
 from app.models.schemas import (
     SignalCreate,
+    SignalExport,
     SignalImport,
     SignalPage,
     SignalRead,
@@ -21,6 +22,7 @@ from app.services.signal_service import (
     delete_signal as svc_delete,
     get_signal as svc_get,
     import_signals as svc_import,
+    export_signals as svc_export,
     list_signals as svc_list,
     update_signal as svc_update,
 )
@@ -136,3 +138,27 @@ async def import_signals_endpoint(
     """
     imported, skipped = await svc_import(db, import_data, actor=user.sub)
     return {"imported": imported, "skipped": skipped}
+
+
+@router.post(
+    "/export",
+    response_model=SignalExport,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(OperatorDep)],
+)
+async def export_signals_endpoint(
+    workspace: Optional[str] = Query(default=None, max_length=128),
+    project: Optional[str] = Query(default=None, max_length=128),
+    tags: Optional[list[str]] = Query(default=None),
+    db: AsyncSession = Depends(get_session),
+    user: UserContext = Depends(OperatorDep),
+) -> SignalExport:
+    """Export signals as JSON with optional filtering (operator+ required).
+
+    Returns all signals matching the filter criteria as a SignalExport schema.
+    Signals are ordered by created_at descending.
+    """
+    result = await svc_export(
+        db, workspace=workspace, project=project, tags=tags
+    )
+    return result

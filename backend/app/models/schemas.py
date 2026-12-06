@@ -113,3 +113,10 @@ class SignalImport(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     signals: list[SignalCreate]
+
+
+class SignalExport(BaseModel):
+    """Schema for bulk signal export as JSON."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    signals: list[SignalRead]

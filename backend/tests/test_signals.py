@@ -250,3 +250,118 @@ async def test_import_endpoint_returns_stats(client, db, operator_token):
     body = response.json()
     assert "imported" in body
     assert "skipped" in body
+
+pytest.mark.asyncio
+async def test_export_signals_no_filter(db, signal_data):
+    """Export all signals without filters returns all signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport
+
+    import_data = [
+        {"workspace": "ws-export", "project": "proj-export", "content": "export signal 1", "tags": ["export"]},
+        {"workspace": "ws-export", "project": "proj-export", "content": "export signal 2", "tags": ["migration"]},
+    ]
+    from app.models.schemas import SignalCreate
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db)
+    assert len(result.signals) == 2
+
+
+pytest.mark.asyncio
+async def test_export_signals_filtered_by_workspace(db, signal_data):
+    """Export signals filtered by workspace returns only matching signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport
+
+    import_data = [
+        {"workspace": "ws-filter", "project": "proj-filter", "content": "filter signal 1", "tags": ["filter"]},
+        {"workspace": "ws-other", "project": "proj-other", "content": "other signal", "tags": ["other"]},
+    ]
+    from app.models.schemas import SignalCreate
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db, workspace="ws-filter")
+    assert len(result.signals) == 1
+    assert result.signals[0].content == "filter signal 1"
+
+
+pytest.mark.asyncio
+async def test_export_signals_filtered_by_project(db, signal_data):
+    """Export signals filtered by project returns only matching signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport
+
+    import_data = [
+        {"workspace": "proj-export", "project": "proj-export", "content": "proj signal 1", "tags": ["proj"]},
+        {"workspace": "ws-other", "project": "proj-other", "content": "other signal", "tags": ["other"]},
+    ]
+    from app.models.schemas import SignalCreate
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db, project="proj-export")
+    assert len(result.signals) == 1
+    assert result.signals[0].content == "proj signal 1"
+"""Export signal tests - added to test_signals.py"""
+
+import pytest
+pytest.mark.asyncio
+async def test_export_signals_no_filter(db):
+    """Export all signals without filters returns all signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport, SignalCreate
+
+    import_data = [
+        {"workspace": "ws-export", "project": "proj-export", "content": "export signal 1", "tags": ["export"]},
+        {"workspace": "ws-export", "project": "proj-export", "content": "export signal 2", "tags": ["migration"]},
+    ]
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db)
+    assert len(result.signals) == 2
+
+
+@pytest.mark.asyncio
+async def test_export_signals_filtered_by_workspace(db):
+    """Export signals filtered by workspace returns only matching signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport, SignalCreate
+
+    import_data = [
+        {"workspace": "ws-filter", "project": "proj-filter", "content": "filter signal 1", "tags": ["filter"]},
+        {"workspace": "ws-other", "project": "proj-other", "content": "other signal", "tags": ["other"]},
+    ]
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db, workspace="ws-filter")
+    assert len(result.signals) == 1
+    assert result.signals[0].content == "filter signal 1"
+
+
+@pytest.mark.asyncio
+async def test_export_signals_filtered_by_project(db):
+    """Export signals filtered by project returns only matching signals."""
+    from app.services import signal_service as svc
+    from app.models.schemas import SignalExport, SignalCreate
+
+    import_data = [
+        {"workspace": "proj-export", "project": "proj-export", "content": "proj signal 1", "tags": ["proj"]},
+        {"workspace": "ws-other", "project": "proj-other", "content": "other signal", "tags": ["other"]},
+    ]
+    for data in import_data:
+        sc = SignalCreate(**data)
+        await svc.create_signal(db, sc, actor="test")
+
+    result = await svc.export_signals(db, project="proj-export")
+    assert len(result.signals) == 1
+    assert result.signals[0].content == "proj signal 1"

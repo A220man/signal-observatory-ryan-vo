@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.relevance import RelevanceEngine
 from app.models.schemas import (
+    SignalExport,
     HandoffRequest,
     HandoffResponse,
     HandoffSignal,

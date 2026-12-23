@@ -104,7 +104,7 @@
     {
       "id": "signal-import-export",
       "title": "Bulk import and export of signals",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Import signals from JSON with validation",
         "Export filtered signal sets as JSON",

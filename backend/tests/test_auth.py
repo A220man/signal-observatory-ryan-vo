@@ -61,7 +61,10 @@ def test_expired_token_rejected():
         "iss": "signal-observatory-demo",
         "aud": "signal-observatory-api",
     }
-    token = jwt.encode(payload, settings.demo_auth_secret, algorithm="HS256")
+    from jwt.jwk import OctetJWK
+    key = OctetJWK(key=settings.demo_auth_secret.encode(), kty='oct')
+    jwt_instance = jwt.JWT()
+    token = jwt_instance.encode(payload, key)
     with pytest.raises(HTTPException):
         decode_token(token)
 

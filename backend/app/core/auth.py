@@ -13,7 +13,7 @@ from typing import Annotated
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt.exceptions import InvalidTokenError
+from jwt.exceptions import JWTException as InvalidTokenError
 
 from app.core.config import get_settings
 from app.models.schemas import UserRole
@@ -57,21 +57,22 @@ def issue_demo_token(role: UserRole, password: str) -> str:
         "iss": "signal-observatory-demo",
         "aud": "signal-observatory-api",
     }
-    return jwt.encode(payload, settings.demo_auth_secret, algorithm="HS256")
+    from jwt.jwk import OctetJWK
+    key = OctetJWK(key=settings.demo_auth_secret.encode(), kty='oct')
+    jwt_instance = jwt.JWT()
+    return jwt_instance.encode(payload, key)
 
 
 def decode_token(token: str) -> dict:
     """Decode and validate a JWT token."""
+    from jwt.jwk import OctetJWK
+
     settings = get_settings()
+    key = OctetJWK(key=settings.demo_auth_secret.encode(), kty='oct')
+    jwt_instance = jwt.JWT()
     try:
-        payload = jwt.decode(
-            token,
-            settings.demo_auth_secret,
-            algorithms=["HS256"],
-            issuer="signal-observatory-demo",
-            audience="signal-observatory-api",
-        )
-    except InvalidTokenError as e:
+        payload = jwt_instance.decode(token, key, algorithms=["HS256"])
+    except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
